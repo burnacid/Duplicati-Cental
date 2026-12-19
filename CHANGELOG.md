@@ -7,6 +7,8 @@ Add new entries under **Unreleased**. `release.ps1` turns that section into the 
 
 ## [Unreleased]
 
+## [0.6.4] - 2026-12-19
+
 ### Changed
 - The Docker image is now based on Debian 13 (was Debian 12).
 
@@ -154,7 +156,8 @@ Add new entries under **Unreleased**. `release.ps1` turns that section into the 
 - Notification channel settings (SMTP passwords, webhook headers) are encrypted in the database.
 - The Docker build no longer includes local secrets, keys, logs or `.env` files.
 
-[Unreleased]: https://github.com/burnacid/Duplicati-Cental/compare/v0.6.3...HEAD
+[Unreleased]: https://github.com/burnacid/Duplicati-Cental/compare/v0.6.4...HEAD
+[0.6.4]: https://github.com/burnacid/Duplicati-Cental/compare/v0.6.3...v0.6.4
 [0.6.3]: https://github.com/burnacid/Duplicati-Cental/compare/v0.6.2...v0.6.3
 [0.6.2]: https://github.com/burnacid/Duplicati-Cental/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/burnacid/Duplicati-Cental/compare/v0.6.0...v0.6.1
