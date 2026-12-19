@@ -23,9 +23,11 @@ COPY --from=vendor /app/vendor/laravel/framework/src/Illuminate/Pagination/resou
 RUN npm run build
 
 # ---------------------------------------------------------------- runtime
-FROM dunglas/frankenphp:1-php8.4-bookworm
+FROM dunglas/frankenphp:1-php8.4-trixie
 
+# The upgrade pulls in Debian security fixes released after the base image was built.
 RUN apt-get update \
+    && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends supervisor unzip \
     && rm -rf /var/lib/apt/lists/* \
     && install-php-extensions pcntl pdo_mysql opcache intl zip bcmath gmp \

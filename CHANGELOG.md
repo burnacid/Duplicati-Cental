@@ -7,6 +7,13 @@ Add new entries under **Unreleased**. `release.ps1` turns that section into the 
 
 ## [Unreleased]
 
+### Changed
+- The Docker image is now based on Debian 13 (was Debian 12).
+
+### Security
+- Updated the PHP dependencies, which fixes the known security advisories in them, including in Laravel, Livewire, Symfony, Guzzle and the passkey (WebAuthn) and JWT libraries.
+- The Docker image installs the latest Debian security updates when it is built, instead of only those in its base image.
+
 ## [0.6.3] - 2026-11-17
 
 ### Fixed
