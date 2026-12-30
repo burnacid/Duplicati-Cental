@@ -7,6 +7,8 @@ Add new entries under **Unreleased**. `release.ps1` turns that section into the 
 
 ## [Unreleased]
 
+## [0.6.5] - 2026-12-30
+
 ### Changed
 - Upgraded to Laravel 13, Livewire 4, Vite 8 and version 5 of the JWT library used for remote control.
 - Running Central without Docker now needs PHP 8.4 or later (was 8.2). The Docker image already has it.
@@ -163,7 +165,8 @@ Add new entries under **Unreleased**. `release.ps1` turns that section into the 
 - Notification channel settings (SMTP passwords, webhook headers) are encrypted in the database.
 - The Docker build no longer includes local secrets, keys, logs or `.env` files.
 
-[Unreleased]: https://github.com/burnacid/Duplicati-Cental/compare/v0.6.4...HEAD
+[Unreleased]: https://github.com/burnacid/Duplicati-Cental/compare/v0.6.5...HEAD
+[0.6.5]: https://github.com/burnacid/Duplicati-Cental/compare/v0.6.4...v0.6.5
 [0.6.4]: https://github.com/burnacid/Duplicati-Cental/compare/v0.6.3...v0.6.4
 [0.6.3]: https://github.com/burnacid/Duplicati-Cental/compare/v0.6.2...v0.6.3
 [0.6.2]: https://github.com/burnacid/Duplicati-Cental/compare/v0.6.1...v0.6.2
