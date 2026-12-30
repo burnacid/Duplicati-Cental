@@ -1,10 +1,10 @@
 # Duplicati Central – Agent Guide
 
 ## What This Project Is
-A self-hosted Laravel 12 dashboard that aggregates backup results from one or more [Duplicati](https://www.duplicati.com/) instances. Duplicati posts JSON payloads to a per-server API endpoint; the app stores, displays, and notifies on those results.
+A self-hosted Laravel 13 dashboard that aggregates backup results from one or more [Duplicati](https://www.duplicati.com/) instances. Duplicati posts JSON payloads to a per-server API endpoint; the app stores, displays, and notifies on those results.
 
 ## Tech Stack
-- **PHP 8.2+ / Laravel 12**, **Livewire (Flux) + Volt**, **Tailwind CSS v4**, **Pest** (testing), **SQLite** (default in Docker)
+- **PHP 8.4+ / Laravel 13**, **Livewire 4 (Flux) + Volt**, **Tailwind CSS v4**, **Pest** (testing), **SQLite** (default in Docker)
 - All app code lives under `app/` (the Laravel root); the repo root contains `Dockerfile` and `entrypoint.sh`.
 
 ## Developer Workflows

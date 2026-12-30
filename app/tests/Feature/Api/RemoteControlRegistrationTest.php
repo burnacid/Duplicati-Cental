@@ -2,7 +2,7 @@
 
 use App\Models\RemoteControlRegistration;
 use App\Models\User;
-use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 
 function validRemoteRegistrationPayload(array $overrides = []): array
 {
@@ -59,7 +59,7 @@ test('after a web claim, status returns the claimed payload', function () {
     $registration = RemoteControlRegistration::query()->firstOrFail();
 
     $this->actingAs(User::factory()->create())
-        ->withoutMiddleware(ValidateCsrfToken::class)
+        ->withoutMiddleware(PreventRequestForgery::class)
         ->post("/remote-control/claim/{$registration->claim_token}")
         ->assertRedirect(route('remote-control.index', absolute: false));
 

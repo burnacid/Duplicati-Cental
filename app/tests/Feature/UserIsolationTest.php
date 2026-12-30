@@ -14,7 +14,6 @@ use App\Models\BackupServer;
 use App\Models\RemoteControlRegistration;
 use App\Models\User;
 use App\Services\EventLogger;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Queue;
 use Livewire\Livewire;
 
@@ -105,8 +104,8 @@ test('notification channels of another user cannot be edited', function () {
 
     $this->actingAs($this->alice);
 
-    expect(fn () => Livewire::test(NotificationChannelsIndex::class)->call('edit', $channel->id))
-        ->toThrow(ModelNotFoundException::class);
+    Livewire::test(NotificationChannelsIndex::class)->call('edit', $channel->id)
+        ->assertNotFound();
 });
 
 test('registration closes once an account exists', function () {
@@ -138,14 +137,14 @@ test('owner can delete a backup job history', function () {
 test('another user\'s job settings cannot be opened or changed', function () {
     $this->actingAs($this->alice);
 
-    expect(fn () => Livewire::test(BackupsIndex::class)->call('openSettings', $this->bobServer->id, 'id-BobSecret'))
-        ->toThrow(ModelNotFoundException::class);
+    Livewire::test(BackupsIndex::class)->call('openSettings', $this->bobServer->id, 'id-BobSecret')
+        ->assertNotFound();
 
-    expect(fn () => Livewire::test(BackupsIndex::class)
+    Livewire::test(BackupsIndex::class)
         ->set('settingsServerId', $this->bobServer->id)
         ->set('settingsBackupId', 'id-BobSecret')
-        ->call('snoozeJob'))
-        ->toThrow(ModelNotFoundException::class);
+        ->call('snoozeJob')
+        ->assertNotFound();
 
     expect(BackupJobSetting::count())->toBe(0);
 });
@@ -153,8 +152,8 @@ test('another user\'s job settings cannot be opened or changed', function () {
 test('another user\'s server cannot be snoozed', function () {
     $this->actingAs($this->alice);
 
-    expect(fn () => Livewire::test(BackupServersIndex::class)->call('snoozeServer', $this->bobServer->id, '1d'))
-        ->toThrow(ModelNotFoundException::class);
+    Livewire::test(BackupServersIndex::class)->call('snoozeServer', $this->bobServer->id, '1d')
+        ->assertNotFound();
 
     expect($this->bobServer->fresh()->muted_until)->toBeNull();
 });
@@ -198,8 +197,8 @@ test('another user\'s instance cannot be opened or have its reporting URL fixed'
         'status' => RemoteControlRegistration::STATUS_CLAIMED, 'claimed_by_user_id' => $this->bob->id, 'backup_server_id' => $this->bobServer->id,
     ]);
 
-    expect(fn () => Livewire::actingAs($this->alice)->test(Show::class, ['id' => $bobInstance->id]))
-        ->toThrow(ModelNotFoundException::class);
+    Livewire::actingAs($this->alice)->test(Show::class, ['id' => $bobInstance->id])
+        ->assertNotFound();
 
     Livewire::actingAs($this->alice)->test(RemoteControlIndex::class)->call('fixReportingUrls');
     Queue::assertNotPushed(SyncReportUrls::class, fn ($job) => $job->registrationId === $bobInstance->id);

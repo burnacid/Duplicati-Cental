@@ -11,7 +11,7 @@ COPY app/composer.json app/composer.lock ./
 RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction --ignore-platform-reqs
 
 # ---------------------------------------------------------------- frontend assets
-FROM node:22-slim AS assets
+FROM node:24-slim AS assets
 WORKDIR /app
 COPY app/package.json app/package-lock.json ./
 RUN npm ci --no-audit --no-fund

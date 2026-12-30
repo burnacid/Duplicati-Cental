@@ -249,7 +249,7 @@ In Docker, prefix each command with `docker exec -it duplicati-central`.
 
 ## Development
 
-Requirements: PHP 8.2+ (with `sqlite`, `zip`, `intl`), Composer, Node 22.
+Requirements: PHP 8.4+ (with `sqlite`, `zip`, `intl`), Composer, Node 24 (22.12 or later also works).
 
 ```bash
 cd app

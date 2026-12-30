@@ -43,10 +43,10 @@ test('a protocol 2 client gets end-to-end encrypted commands and its encrypted r
 
     // The standalone service's own key pair, read back so the test client can decrypt command payloads.
     $clientPrivateKey = (function () {
-        return JWKFactory::createFromKey($this->certificateService->getOrCreateKeyPair()['private']);
+        return (new JWKFactory)->fromKey($this->certificateService->getOrCreateKeyPair()['private']);
     })->call($clientCrypto);
 
-    $algorithms = new AlgorithmManager([new RSAOAEP256, new A256GCM]);
+    $algorithms = [new AlgorithmManager([new RSAOAEP256]), new AlgorithmManager([new A256GCM])];
     $largeResult = array_map(fn ($i) => ['id' => "job-{$i}", 'name' => str_repeat('Backup ', 20)], range(1, 50));
 
     [$socket, $server, $url, $loop] = startRemoteControlTestServer();
@@ -102,10 +102,12 @@ test('a protocol 2 client gets end-to-end encrypted commands and its encrypted r
                 expect($wrapper['v'])->toBe(2)->and($wrapper)->not->toHaveKey('method');
 
                 $jwe = (new CompactSerializer)->unserialize($wrapper['jwe']);
-                expect($jwe->getSharedProtectedHeader())->toMatchArray(['alg' => 'RSA-OAEP-256', 'enc' => 'A256GCM'])
-                    ->and((new JWEDecrypter($algorithms))->decryptUsingKey($jwe, $clientPrivateKey, 0))->toBeTrue();
+                expect($jwe->getSharedProtectedHeader())->toMatchArray(['alg' => 'RSA-OAEP-256', 'enc' => 'A256GCM']);
 
-                $plain = json_decode($jwe->getPayload(), true);
+                $result = (new JWEDecrypter(...$algorithms))->decrypt($jwe, $clientPrivateKey, 0);
+                expect($result->isDecrypted())->toBeTrue();
+
+                $plain = json_decode($result->getJwe()->getPayload(), true);
                 expect($plain['messageId'])->toBe($envelope['messageId'])
                     ->and($plain['replyKey']['kty'])->toBe('RSA')
                     ->and($plain['replyKey'])->toHaveKeys(['n', 'e'])
@@ -116,7 +118,7 @@ test('a protocol 2 client gets end-to-end encrypted commands and its encrypted r
                     'messageId' => $envelope['messageId'],
                     'response' => ['statusCode' => 200, 'body' => base64_encode(json_encode($largeResult)), 'headers' => null],
                 ]));
-                $responseJwe = (new JWEBuilder($algorithms))->create()
+                $responseJwe = (new JWEBuilder(...$algorithms))
                     ->withPayload($responsePlain)
                     ->withSharedProtectedHeader(['alg' => 'RSA-OAEP-256', 'enc' => 'A256GCM'])
                     ->addRecipient(new JWK($plain['replyKey']))

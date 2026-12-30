@@ -49,14 +49,13 @@ class RemoteControlCryptoService
     public function encryptEnvelopeFor(array $envelope, string $recipientPublicKeyPem): string
     {
         try {
-            $recipientKey = JWKFactory::createFromKey($recipientPublicKeyPem);
+            $recipientKey = (new JWKFactory)->fromKey($recipientPublicKeyPem);
         } catch (Throwable $e) {
             throw new RemoteControlCryptoException('Invalid recipient public key: '.$e->getMessage(), 0, $e);
         }
 
         try {
-            $jwe = (new JWEBuilder($this->algorithmManager()))
-                ->create()
+            $jwe = (new JWEBuilder($this->keyEncryptionAlgorithms(), new AlgorithmManager([new A256CBCHS512])))
                 ->withPayload(json_encode($envelope, JSON_THROW_ON_ERROR))
                 ->withSharedProtectedHeader(self::SHARED_PROTECTED_HEADER)
                 ->addRecipient($recipientKey)
@@ -80,18 +79,19 @@ class RemoteControlCryptoService
         }
 
         try {
-            $decrypted = (new JWEDecrypter($this->algorithmManager()))
-                ->decryptUsingKey($jwe, $this->ownPrivateKey(), 0);
+            $result = (new JWEDecrypter($this->keyEncryptionAlgorithms(), new AlgorithmManager([new A256CBCHS512])))
+                ->decrypt($jwe, $this->ownPrivateKey(), 0);
         } catch (Throwable $e) {
             throw new RemoteControlCryptoException('Failed to decrypt envelope: '.$e->getMessage(), 0, $e);
         }
 
-        if (! $decrypted || $jwe->getPayload() === null) {
+        $payload = $result->getJwe()->getPayload();
+        if ($payload === null) {
             throw new RemoteControlCryptoException('Failed to decrypt envelope: decryption unsuccessful.');
         }
 
         try {
-            $payload = json_decode($jwe->getPayload(), true, flags: JSON_THROW_ON_ERROR);
+            $payload = json_decode($payload, true, flags: JSON_THROW_ON_ERROR);
         } catch (Throwable $e) {
             throw new RemoteControlCryptoException('Decrypted payload is not valid JSON: '.$e->getMessage(), 0, $e);
         }
@@ -127,10 +127,9 @@ class RemoteControlCryptoService
         }
 
         try {
-            $recipientKey = JWKFactory::createFromKey($clientPublicKeyPem);
+            $recipientKey = (new JWKFactory)->fromKey($clientPublicKeyPem);
 
-            $jwe = (new JWEBuilder($this->commandAlgorithmManager()))
-                ->create()
+            $jwe = (new JWEBuilder($this->keyEncryptionAlgorithms(), new AlgorithmManager([new A256GCM])))
                 ->withPayload($plaintext)
                 ->withSharedProtectedHeader(self::COMMAND_PROTECTED_HEADER)
                 ->addRecipient($recipientKey)
@@ -179,19 +178,20 @@ class RemoteControlCryptoService
                 throw new RemoteControlCryptoException('Unexpected command payload algorithms.');
             }
 
-            $decrypted = (new JWEDecrypter($this->commandAlgorithmManager()))
-                ->decryptUsingKey($jwe, $this->ownPrivateKey(), 0);
+            $result = (new JWEDecrypter($this->keyEncryptionAlgorithms(), new AlgorithmManager([new A256GCM])))
+                ->decrypt($jwe, $this->ownPrivateKey(), 0);
         } catch (RemoteControlCryptoException $e) {
             throw $e;
         } catch (Throwable $e) {
             throw new RemoteControlCryptoException('Failed to decrypt command payload: '.$e->getMessage(), 0, $e);
         }
 
-        if (! $decrypted || $jwe->getPayload() === null) {
+        $payload = $result->getJwe()->getPayload();
+        if ($payload === null) {
             throw new RemoteControlCryptoException('Failed to decrypt command payload.');
         }
 
-        $plaintext = $jwe->getPayload();
+        $plaintext = $payload;
         if ($zip === 'gzip') {
             $plaintext = @gzdecode($plaintext, self::MAX_DECOMPRESSED_BYTES);
             if ($plaintext === false) {
@@ -211,21 +211,13 @@ class RemoteControlCryptoService
         return $decoded['response'];
     }
 
-    private function commandAlgorithmManager(): AlgorithmManager
-    {
-        return new AlgorithmManager([
-            new RSAOAEP256,
-            new A256GCM,
-        ]);
-    }
-
     private function ownPrivateKey(): JWK
     {
         if ($this->ownPrivateKey === null) {
             $pem = $this->certificateService->getOrCreateKeyPair()['private'];
 
             try {
-                $this->ownPrivateKey = JWKFactory::createFromKey($pem);
+                $this->ownPrivateKey = (new JWKFactory)->fromKey($pem);
             } catch (Throwable $e) {
                 throw new RemoteControlCryptoException('Invalid server private key: '.$e->getMessage(), 0, $e);
             }
@@ -234,11 +226,8 @@ class RemoteControlCryptoService
         return $this->ownPrivateKey;
     }
 
-    private function algorithmManager(): AlgorithmManager
+    private function keyEncryptionAlgorithms(): AlgorithmManager
     {
-        return new AlgorithmManager([
-            new RSAOAEP256,
-            new A256CBCHS512,
-        ]);
+        return new AlgorithmManager([new RSAOAEP256]);
     }
 }

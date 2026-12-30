@@ -2,7 +2,7 @@
 
 use App\Models\RemoteControlRegistration;
 use App\Models\User;
-use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Http\Middleware\TrustProxies;
 
 const PUBLIC_URL = 'https://central.lenders-it.nl';
@@ -29,7 +29,7 @@ function registerFrom(string $url, array $headers = []): RemoteControlRegistrati
 function claimFrom(string $browserUrl, RemoteControlRegistration $registration): RemoteControlRegistration
 {
     test()->actingAs(test()->user)
-        ->withoutMiddleware(ValidateCsrfToken::class)
+        ->withoutMiddleware(PreventRequestForgery::class)
         ->post($browserUrl.'/remote-control/claim/'.$registration->claim_token)
         ->assertRedirect();
 

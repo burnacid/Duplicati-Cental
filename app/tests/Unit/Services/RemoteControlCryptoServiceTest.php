@@ -101,15 +101,14 @@ test('encrypts for a recipient using a PKCS#1 RSA PUBLIC KEY PEM, matching what 
     $jwe = $crypto->encryptEnvelopeFor($envelope, FIXTURE_CLIENT_PUBLIC_PKCS1_PEM);
 
     // Decrypt with the matching private key directly via the jwt-library, simulating the client side.
-    $privateJwk = JWKFactory::createFromKey(FIXTURE_CLIENT_PRIVATE_PEM);
+    $privateJwk = (new JWKFactory)->fromKey(FIXTURE_CLIENT_PRIVATE_PEM);
     $jweObject = (new CompactSerializer)->unserialize($jwe);
-    $decrypter = new JWEDecrypter(new AlgorithmManager([
-        new RSAOAEP256,
-        new A256CBCHS512,
-    ]));
+    $decrypter = new JWEDecrypter(new AlgorithmManager([new RSAOAEP256]), new AlgorithmManager([new A256CBCHS512]));
 
-    expect($decrypter->decryptUsingKey($jweObject, $privateJwk, 0))->toBeTrue()
-        ->and(json_decode($jweObject->getPayload(), true))->toBe($envelope);
+    $result = $decrypter->decrypt($jweObject, $privateJwk, 0);
+
+    expect($result->isDecrypted())->toBeTrue()
+        ->and(json_decode($result->getJwe()->getPayload(), true))->toBe($envelope);
 });
 
 test('decrypts an envelope encrypted by a client with our PKCS#1 public key fixture', function () {
@@ -124,12 +123,8 @@ test('decrypts an envelope encrypted by a client with our PKCS#1 public key fixt
         'errorMessage' => null,
     ];
 
-    $serverPublicJwk = JWKFactory::createFromKey($crypto->ourPublicKeyPem());
-    $jwe = (new JWEBuilder(new AlgorithmManager([
-        new RSAOAEP256,
-        new A256CBCHS512,
-    ])))
-        ->create()
+    $serverPublicJwk = (new JWKFactory)->fromKey($crypto->ourPublicKeyPem());
+    $jwe = (new JWEBuilder(new AlgorithmManager([new RSAOAEP256]), new AlgorithmManager([new A256CBCHS512])))
         ->withPayload(json_encode($envelope))
         ->withSharedProtectedHeader(['alg' => 'RSA-OAEP-256', 'enc' => 'A256CBC-HS512'])
         ->addRecipient($serverPublicJwk)

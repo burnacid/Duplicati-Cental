@@ -7,6 +7,13 @@ Add new entries under **Unreleased**. `release.ps1` turns that section into the 
 
 ## [Unreleased]
 
+### Changed
+- Upgraded to Laravel 13, Livewire 4, Vite 8 and version 5 of the JWT library used for remote control.
+- Running Central without Docker now needs PHP 8.4 or later (was 8.2). The Docker image already has it.
+
+### Security
+- Updated all PHP and JavaScript dependencies, which fixes the known security advisories in them, including in the email validator, CommonMark, Carbon and Axios.
+
 ## [0.6.4] - 2026-12-19
 
 ### Changed
